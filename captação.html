@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conectar ao Wi-Fi</title>
+  <style>
+    :root { --bg: #1a1422; --card: #241b31; --muted: #d5cce2; --accent: #533167; --accent-2: #8a6db3; --error: #ef4444; --ok: #38d39f; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial; background: radial-gradient(1200px 700px at 10% 10%, #2a2040 0%, var(--bg) 45%), radial-gradient(800px 600px at 90% 20%, #201833 0%, transparent 50%), radial-gradient(900px 600px at 80% 90%, #1e1730 0%, transparent 50%); color: #eef3ff; display: grid; place-items: center; padding: 24px; }
+    .wrap { width: 100%; max-width: 520px; }
+    .card { background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02)); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 28px; box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    p.lead { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 14px; margin: 14px 0 8px; color: #e8efff; }
+    input, button, select { font: inherit; }
+    .field { position: relative; }
+    .input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0c1626; color: #eaf2ff; outline: none; transition: border-color .2s, box-shadow .2s; font-size: 16px; line-height: 1.2; }
+    .input::placeholder { color: #7d8aa7; opacity: .9; }
+    select.input { box-sizing: border-box; height: 48px; padding: 0 40px 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: #0c1626; color: #eaf2ff; outline: none; transition: border-color .2s, box-shadow .2s; font-size: 16px; appearance: none; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .hidden { display: none !important; }
+    .actions { margin-top: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .btn { border: none; cursor: pointer; padding: 14px 18px; border-radius: 12px; font-weight: 600; background: linear-gradient(180deg, var(--accent), #3e79ea); color: white; box-shadow: 0 6px 18px rgba(79,140,255,0.35); transition: transform .04s ease-in-out, filter .2s; }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary { background: #0c1626; color: #dfe8ff; border: 1px solid rgba(255,255,255,0.12); box-shadow: none; }
+    .brand { display:flex; align-items:center; gap:10px; margin-bottom: 14px; opacity: .95; }
+    .brand .logo { width: 42px; height: 42px; border-radius: 10px; background: #fff; display:grid; place-items:center; overflow: hidden; }
+    .brand .logo img { width: 100%; height: 100%; object-fit: contain; }
+    .error { color: var(--error); font-size: 13px; display: none; margin-top: 8px; }
+    .note  { color: var(--muted); font-size: 12px; margin-top: 8px; }
+    .success { text-align: center; padding: 20px; border-radius: 16px; border: 1px solid rgba(110,231,183,0.3); background: linear-gradient(180deg, rgba(110,231,183,0.12), rgba(110,231,183,0.06)); color: #d1fae5; }
+    .success h2 { margin: 0 0 4px; }
+    .success p { margin: 0 0 16px; color: #b7f0d8; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    @supports (-webkit-touch-callout: none) { input, select { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="brand">
+        <div class="logo"><img src="https://i.ibb.co/GQZ6GrjF/logo.png" alt="Melhor das Casas"/></div>
+        <div>
+          <strong>Melhor das Casas</strong><br/>
+          <small style="color:var(--muted)">tudo com mais amor!</small>
+        </div>
+      </div>
+
+      <h1>Conectar ao Wi-Fi</h1>
+      <p class="lead">Verifique seu cadastro ou preencha seus dados para liberar a internet.</p>
+
+      <!-- PASSO 1: Verificação por CPF -->
+      <section id="step-check">
+        <div class="field">
+          <label for="cpf_check">Já tem cadastro? Informe seu CPF *</label>
+          <input class="input" id="cpf_check" inputmode="numeric" placeholder="Somente números (11 dígitos)" pattern="^\d{11}$" required />
+          <!-- mensagem ajuda/erro abaixo do campo -->
+          <div class="note" id="cpf_help">Usamos apenas para localizar seu cadastro. Não armazenamos novamente.</div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnVerify">Verificar</button>
+          <button class="btn secondary" id="btnGoForm">Quero me cadastrar</button>
+        </div>
+        <div class="error" id="errorCheck"></div>
+      </section>
+
+      <!-- PASSO 2: Formulário de cadastro -->
+      <section id="step-form" class="hidden">
+        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none"></iframe>
+        <form id="leadForm" action="https://script.google.com/macros/s/AKfycbzoGWhR-kEL0OUIsZl4jLtsuJsVoZuTBcf3q2GoAHRxljVi-3vw3ID5sGyTv7Jbv12U/exec" method="POST" target="hidden_iframe" novalidate>
+          <div class="field">
+            <label for="nome">Nome *</label>
+            <input class="input" id="nome" name="nome" required placeholder="Ex.: Maria Silva" />
+          </div>
+
+          <div class="field">
+            <label for="telefone">Número (WhatsApp) *</label>
+            <input class="input" id="telefone" name="telefone" inputmode="tel" autocomplete="tel" placeholder="+55 11 91234-5678" pattern="^\+?\d[\d\s().-]{8,}$" required />
+          </div>
+
+          <div class="field">
+            <label for="idade">Idade (mín. 16) *</label>
+            <input class="input" id="idade" name="idade" type="number" min="16" max="120" required placeholder="Ex.: 25" />
+          </div>
+
+          <div class="field">
+            <label for="loja">Loja *</label>
+            <select class="input" id="loja" name="loja" required>
+              <option value="" disabled selected>Selecione uma loja</option>
+              <option value="Carioca">Carioca</option>
+              <option value="Madureira">Madureira</option>
+              <option value="Santa Cruz">Santa Cruz</option>
+              <option value="Nilópolis">Nilópolis</option>
+              <option value="Mesquita">Mesquita</option>
+              <option value="São Mateus - SP">São Mateus - SP</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="email">E-mail *</label>
+            <input class="input" id="email" name="email" type="email" required placeholder="voce@exemplo.com" />
+          </div>
+
+          <div class="field">
+            <label for="cpf">CPF *</label>
+            <input class="input" id="cpf" name="cpf" inputmode="numeric" placeholder="Somente números (11 dígitos)" pattern="^\d{11}$" required />
+            <div class="error" id="cpf_form_error" style="display:none;margin-top:6px;"></div>
+          </div>
+
+          <!-- Anti-spam (honeypot) -->
+          <div style="position:absolute;left:-9999px" aria-hidden="true">
+            <label>Deixe em branco</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field" style="margin-top:8px">
+            <label class="consent-label"><input type="checkbox" id="consent" required style="margin-right:8px"/> Concordo em fornecer meus dados para acesso ao Wi-Fi e comunicações relacionadas, conforme a <a href="https://melhordascasas.com.br/pages/politicadeprivacidade" target="_blank">Política de Privacidade</a>. *</label>
+          </div>
+
+          <!-- Hidden úteis -->
+          <input type="hidden" name="origem" value="WiFi" />
+          <input type="hidden" name="ua" value="" />
+
+          <div class="error" id="error"></div>
+
+          <div class="actions">
+            <button class="btn" type="submit">Liberar internet</button>
+            <button class="btn secondary" type="button" id="btnBack">Voltar</button>
+          </div>
+
+          <div class="note">Este acesso é gratuito. Podemos usar seu contato para feedback e ofertas.</div>
+        </form>
+      </section>
+
+      <!-- PASSO 3: Sucesso -->
+      <section id="step-success" class="hidden">
+        <div class="success">
+          <h2>WIFI Liberado! 🎉</h2>
+          <p>Você será redirecionado automaticamente em instantes...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // ====== CONFIG ======
+    const EXEC_URL = 'https://script.google.com/macros/s/AKfycbzoGWhR-kEL0OUIsZl4jLtsuJsVoZuTBcf3q2GoAHRxljVi-3vw3ID5sGyTv7Jbv12U/exec';
+    const INSTAGRAM_URL = 'https://www.instagram.com/melhordascasasoficial/';
+    const REDIRECT_DELAY_MS = 4000; // 4s
+    const TO_FORM_DELAY_MS = 3000;  // 3s após "não encontrado"
+
+    // ====== ELEMENTOS ======
+    const stepCheck  = document.getElementById('step-check');
+    const stepForm   = document.getElementById('step-form');
+    const stepOk     = document.getElementById('step-success');
+    const errorBox   = document.getElementById('error');
+    const form       = document.getElementById('leadForm');
+
+    const btnVerify  = document.getElementById('btnVerify');
+    const btnGoForm  = document.getElementById('btnGoForm');
+    const btnBack    = document.getElementById('btnBack');
+
+    const cpfInput   = document.getElementById('cpf_check'); // passo 1
+    const cpfHelp    = document.getElementById('cpf_help');  // msg abaixo do campo no passo 1
+    const cpfForm    = document.getElementById('cpf');       // campo CPF do formulário (passo 2)
+    const cpfFormErr = document.getElementById('cpf_form_error');
+
+    // Preenche o user-agent
+    const uaInput = document.querySelector('input[name="ua"]');
+    if (uaInput) uaInput.value = navigator.userAgent || '';
+
+    // ====== Util ======
+    function onlyDigits(s){ return (s||'').replace(/\D+/g,''); }
+
+    // Validador oficial de CPF (dígitos verificadores)
+    function validarCPF(cpf) {
+      cpf = onlyDigits(cpf);
+      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+      let soma = 0, resto;
+      for (let i = 0; i < 9; i++) soma += parseInt(cpf[i]) * (10 - i);
+      resto = 11 - (soma % 11);
+      if (resto === 10 || resto === 11) resto = 0;
+      if (resto !== parseInt(cpf[9])) return false;
+      soma = 0;
+      for (let i = 0; i < 10; i++) soma += parseInt(cpf[i]) * (11 - i);
+      resto = 11 - (soma % 11);
+      if (resto === 10 || resto === 11) resto = 0;
+      return resto === parseInt(cpf[10]);
+    }
+
+    // ====== TROCA DE TELAS + REDIRECIONAMENTO ======
+    let redirectTimer = null;
+
+    function startInstagramRedirect() {
+      if (redirectTimer) clearTimeout(redirectTimer);
+      redirectTimer = setTimeout(() => {
+        window.location.href = INSTAGRAM_URL;
+      }, REDIRECT_DELAY_MS);
+    }
+
+    function show(el){
+      stepCheck.classList.add('hidden');
+      stepForm.classList.add('hidden');
+      stepOk.classList.add('hidden');
+      el.classList.remove('hidden');
+
+      if (el === stepOk) {
+        startInstagramRedirect();
+      } else if (redirectTimer) {
+        clearTimeout(redirectTimer);
+        redirectTimer = null;
+      }
+    }
+
+    // Botões de navegação
+    btnGoForm.addEventListener('click', () => {
+      // Cadastro manual → CPF do form deve estar desbloqueado
+      if (cpfForm) {
+        cpfForm.readOnly = false;
+        cpfForm.removeAttribute('aria-readonly');
+        cpfFormErr.style.display = 'none';
+        cpfFormErr.textContent = '';
+      }
+      show(stepForm);
+    });
+
+    btnBack.addEventListener('click', () => {
+      show(stepCheck);
+      // Se voltar, ao abrir manualmente o cadastro depois, continua desbloqueado
+      if (cpfForm) {
+        cpfForm.readOnly = false;
+        cpfForm.removeAttribute('aria-readonly');
+      }
+    });
+
+    // ====== JSONP com timeout ======
+    function jsonp(url, timeoutMs = 10000){
+      return new Promise((resolve, reject) => {
+        const cb = 'cb_' + Math.random().toString(36).slice(2);
+        let settled = false;
+
+        const timer = setTimeout(() => { if (!settled){ settled = true; cleanup(); reject(new Error('timeout')); } }, timeoutMs);
+
+        function cleanup(){
+          try { script.remove(); } catch(_) {}
+          try { delete window[cb]; } catch(_) { window[cb] = undefined; }
+          clearTimeout(timer);
+        }
+
+        window[cb] = (data) => { if (!settled){ settled = true; cleanup(); resolve(data); } };
+
+        const script = document.createElement('script');
+        script.onerror = () => { if (!settled){ settled = true; cleanup(); reject(new Error('script error')); } };
+        script.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+        document.body.appendChild(script);
+      });
+    }
+
+    // ====== UX do campo CPF (Passo 1) ======
+    cpfInput.addEventListener('input', () => {
+      // força só números e até 11
+      cpfInput.value = onlyDigits(cpfInput.value).slice(0,11);
+
+      // feedback em tempo real no texto abaixo do campo
+      const v = cpfInput.value;
+      if (v.length === 11 && !validarCPF(v)) {
+        cpfHelp.textContent = 'CPF inválido, por favor tente novamente';
+        cpfHelp.style.color = 'var(--error)';
+      } else {
+        cpfHelp.textContent = 'Usamos apenas para localizar seu cadastro. Não armazenamos novamente.';
+        cpfHelp.style.color = 'var(--muted)';
+      }
+    });
+
+    // ====== Verificação CPF (Passo 1) ======
+    let checking = false;
+    btnVerify.addEventListener('click', async () => {
+      if (checking) return;
+      checking = true;
+
+      const cpf = onlyDigits(cpfInput.value);
+
+      // validação completa ANTES de consultar a base
+      if (!validarCPF(cpf)) {
+        cpfHelp.textContent = 'CPF inválido, por favor tente novamente';
+        cpfHelp.style.color = 'var(--error)';
+        checking = false;
+        return;
+      } else {
+        // volta o help para o tom neutro
+        cpfHelp.textContent = 'Verificando seu cadastro...';
+        cpfHelp.style.color = 'var(--muted)';
+      }
+
+      const originalLabel = btnVerify.textContent;
+      btnVerify.textContent = 'Verificando...';
+      btnVerify.disabled = true;
+
+      try {
+        const data = await jsonp(`${EXEC_URL}?action=check&cpf=${encodeURIComponent(cpf)}`);
+
+        if (data && data.exists === true) {
+          // Encontrado → PASSO 3 (redireciona em 4s)
+          show(stepOk);
+        } else if (data && data.exists === false) {
+          // Não encontrado → mensagem embaixo do campo + 3s → cadastro
+          cpfHelp.textContent = 'Não encontramos seu cadastro. Você será redirecionado para o cadastro em 3 segundos...';
+          cpfHelp.style.color = 'var(--error)';
+
+          // Pré-preenche e BLOQUEIA o CPF no formulário de cadastro
+          if (cpfForm) {
+            cpfForm.value = cpf;
+            cpfForm.readOnly = true;
+            cpfForm.setAttribute('aria-readonly','true');
+          }
+
+          setTimeout(() => { show(stepForm); }, TO_FORM_DELAY_MS);
+        } else {
+          cpfHelp.textContent = 'Falha ao verificar. Tente novamente.';
+          cpfHelp.style.color = 'var(--error)';
+        }
+      } catch (err) {
+        cpfHelp.textContent = 'Não foi possível verificar agora. Tente novamente.';
+        cpfHelp.style.color = 'var(--error)';
+      } finally {
+        btnVerify.textContent = originalLabel;
+        btnVerify.disabled = false;
+        checking = false;
+      }
+    });
+
+    // ====== Resposta do formulário (iframe oculto) → sucesso ======
+    const hiddenIframe = document.getElementById('hidden_iframe');
+    if (hiddenIframe) hiddenIframe.addEventListener('load', () => {
+      if (!form.dataset.submitted) return;
+      show(stepOk);
+    });
+
+    // ====== Restrições/validação no CPF do cadastro (Passo 2) ======
+    // Permite só números e até 11
+    cpfForm.addEventListener('input', () => {
+      cpfForm.value = onlyDigits(cpfForm.value).slice(0,11);
+      // limpa erro enquanto digita
+      if (cpfFormErr) { cpfFormErr.style.display = 'none'; cpfFormErr.textContent = ''; }
+    });
+
+    // ====== Validações do formulário ======
+    form.addEventListener('submit', (e) => {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+
+      // Honeypot
+      const hp = document.getElementById('website');
+      if (hp && hp.value) { e.preventDefault(); return; }
+
+      // Valida CPF do cadastro antes de enviar
+      const cpfValue = onlyDigits(cpfForm.value);
+      if (!validarCPF(cpfValue)) {
+        e.preventDefault();
+        if (cpfFormErr) {
+          cpfFormErr.textContent = 'CPF inválido, por favor tente novamente.';
+          cpfFormErr.style.display = 'block';
+        } else {
+          errorBox.textContent = 'CPF inválido, por favor tente novamente.';
+          errorBox.style.display = 'block';
+        }
+        return;
+      }
+
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        errorBox.textContent = 'Confira os campos obrigatórios e formatos (CPF, e-mail, telefone, idade).';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      // Marca como enviado para habilitar o callback do iframe
+      form.dataset.submitted = '1';
+    });
+  </script>
+</body>
+</html>
